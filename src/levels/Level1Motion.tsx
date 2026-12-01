@@ -1,35 +1,25 @@
-import { Box, Text } from '@react-three/drei';
-import { RigidBody } from '@react-three/rapier';
+// Grade 9 · Unit 3 — Motion in a Straight Line (distance, speed, velocity, d = v·t)
 import Player from '../components/Player';
+import { Platform, Goal, DistanceMarkers, Sign, FloorText } from './common';
 
 export default function Level1Motion() {
   return (
     <group>
-      {/* Player Start Position */}
-      <Player position={[0, 2, 8]} />
+      <Player position={[0, 1.5, 8]} />
 
-      {/* Track */}
-      <RigidBody type="fixed" position={[0, -0.4, 0]}>
-        <Box args={[4, 0.2, 20]}>
-          <meshStandardMaterial color="#8D5524" />
-        </Box>
-      </RigidBody>
+      {/* Track part A: z = 10 … -22 (top surface at y = 0) */}
+      <Platform position={[0, -0.5, -6]} size={[4, 1, 32]} />
+      <Platform position={[0, -0.49, 8]} size={[4, 1, 4]} color="#FEDD00" />
+      <DistanceMarkers from={6} to={-22} step={5} />
+      <Sign position={[0, 3.2, 2]}>{'Walk ≈ 6 m/s   ·   Sprint (Shift) ≈ 11 m/s\nspeed = distance ÷ time'}</Sign>
 
-      {/* Speed Boost Zone (Visual and Physical: low friction) */}
-      <RigidBody type="fixed" position={[0, -0.3, 0]} friction={0}>
-        <Box args={[4, 0.2, 5]}>
-          <meshStandardMaterial color="#EF3340" /> {/* Red Boost Zone */}
-        </Box>
-        <Text depthOffset={-2} position={[0, 0.2, 0]} rotation={[-Math.PI / 2, 0, 0]} color="white" fontSize={0.5}>
-          ICE!
-        </Text>
-      </RigidBody>
-      {/* Start Pad */}
-      <RigidBody type="fixed" position={[0, -0.3, 8]}>
-        <Box args={[4, 0.2, 4]}>
-          <meshStandardMaterial color="#FEDD00" /> {/* Yellow Start Zone */}
-        </Box>
-      </RigidBody>
+      {/* 12 m gap — only a sprinting jump covers it: d = v·t, t ≈ 1.6 s in the air */}
+      <Sign position={[0, 3, -20]} color="#FEDD00">{'12 m GAP!\nwalk: 6 m/s × 1.6 s ≈ 10 m\nsprint: 11 m/s × 1.6 s ≈ 18 m'}</Sign>
+      <FloorText position={[0, 0.02, -21]} color="#EF3340" size={0.6}>SPRINT + JUMP</FloorText>
+
+      {/* Track part B */}
+      <Platform position={[0, -0.5, -38]} size={[4, 1, 8]} />
+      <Goal position={[0, -0.5, -45]} size={[6, 1, 6]} />
     </group>
   );
 }

@@ -1,105 +1,70 @@
-import { RigidBody } from '@react-three/rapier';
-import { Box, Grid, Cone, Cylinder, Dodecahedron, Sphere } from '@react-three/drei';
+import { Cone, Cylinder, Dodecahedron, Sphere } from '@react-three/drei';
 import { useMemo } from 'react';
 
-// Reusable Low-Poly Tree
-const Tree = ({ position, scale = 1 }: { position: [number, number, number], scale?: number }) => (
-  <RigidBody type="fixed" position={position} colliders="trimesh">
-    <group scale={scale}>
-      {/* Trunk */}
-      <Cylinder args={[0.2, 0.4, 2]} position={[0, 1, 0]} castShadow receiveShadow>
-        <meshStandardMaterial color="#5C4033" roughness={0.9} />
-      </Cylinder>
-      {/* Leaves - layered cones for a stylized pine/acacia look */}
-      <Cone args={[1.5, 2.5, 5]} position={[0, 2.5, 0]} castShadow>
-        <meshStandardMaterial color="#2E8B57" roughness={0.8} />
-      </Cone>
-      <Cone args={[1.2, 2, 5]} position={[0, 3.5, 0]} castShadow>
-        <meshStandardMaterial color="#3CB371" roughness={0.8} />
-      </Cone>
-      <Cone args={[0.8, 1.5, 5]} position={[0, 4.5, 0]} castShadow>
-        <meshStandardMaterial color="#228B22" roughness={0.8} />
-      </Cone>
-    </group>
-  </RigidBody>
-);
+// Purely decorative valley far below the floating levels.
+// No physics colliders: everything here is below the respawn height, so it never needs to collide.
+const VALLEY_Y = -30;
 
-// Reusable Low-Poly Rock
-const Rock = ({ position, scale = 1, rotation }: { position: [number, number, number], scale?: number, rotation: [number, number, number] }) => (
-  <RigidBody type="fixed" position={position} rotation={rotation} colliders="hull">
-    <Dodecahedron args={[1]} scale={scale} castShadow receiveShadow>
-      <meshStandardMaterial color="#808080" roughness={1} />
-    </Dodecahedron>
-  </RigidBody>
-);
+// Small deterministic PRNG so the scenery is the same every time (and render stays pure).
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
 
-// Reusable Distant Hill
-const Hill = ({ position, scale }: { position: [number, number, number], scale: [number, number, number] }) => (
-  <RigidBody type="fixed" position={position} colliders="trimesh">
-    <Sphere args={[1, 16, 16]} scale={scale} receiveShadow>
-      <meshStandardMaterial color="#6B8E23" roughness={1} /> {/* Olive/Grass green */}
-    </Sphere>
-  </RigidBody>
+type V3 = [number, number, number];
+
+const Tree = ({ position, scale }: { position: V3; scale: number }) => (
+  <group position={position} scale={scale}>
+    <Cylinder args={[0.2, 0.4, 2]} position={[0, 1, 0]}><meshStandardMaterial color="#5C4033" roughness={0.9} /></Cylinder>
+    <Cone args={[1.5, 2.5, 6]} position={[0, 2.5, 0]}><meshStandardMaterial color="#2E8B57" roughness={0.8} /></Cone>
+    <Cone args={[1.2, 2, 6]} position={[0, 3.5, 0]}><meshStandardMaterial color="#3CB371" roughness={0.8} /></Cone>
+  </group>
 );
 
 export default function PhysicsWorld() {
-  // Generate random positions once using useMemo so they don't jump around on re-renders
-  const objects = useMemo(() => {
-    const trees = [];
-    const rocks = [];
-    const hills = [];
-
-    // Distant Hills (forming a valley boundary)
-    for (let i = 0; i < 15; i++) {
-        const angle = (i / 15) * Math.PI * 2;
-        const radius = 60 + Math.random() * 20; // 60 to 80 units out
-        const x = Math.cos(angle) * radius;
-        const z = Math.sin(angle) * radius;
-        hills.push({
-            pos: [x, -5, z] as [number, number, number],
-            scale: [15 + Math.random() * 10, 8 + Math.random() * 10, 15 + Math.random() * 10] as [number, number, number]
-        });
+  const { trees, rocks, hills } = useMemo(() => {
+    const rand = mulberry32(2017);
+    const trees: { pos: V3; scale: number }[] = [];
+    const rocks: { pos: V3; scale: number; rot: V3 }[] = [];
+    const hills: { pos: V3; scale: V3 }[] = [];
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2;
+      const r = 90 + rand() * 30;
+      hills.push({
+        pos: [Math.cos(a) * r, VALLEY_Y - 4, Math.sin(a) * r],
+        scale: [25 + rand() * 15, 20 + rand() * 25, 25 + rand() * 15],
+      });
     }
-
-    // Scatter Trees and Rocks (avoiding the playable center)
-    for (let i = 0; i < 60; i++) {
-      const x = (Math.random() - 0.5) * 100;
-      const z = (Math.random() - 0.5) * 100;
-      
-      // Keep the center (playable area) clear of obstacles
-      if (Math.abs(x) < 8 && Math.abs(z) < 25) continue;
-
-      if (Math.random() > 0.4) {
-          trees.push({ pos: [x, 0, z] as [number, number, number], scale: 0.5 + Math.random() * 1 });
-      } else {
-          rocks.push({ 
-              pos: [x, 0, z] as [number, number, number], 
-              scale: 0.5 + Math.random() * 1.5,
-              rot: [Math.random() * Math.PI, Math.random() * Math.PI, 0] as [number, number, number]
-          });
-      }
+    for (let i = 0; i < 70; i++) {
+      const x = (rand() - 0.5) * 160;
+      const z = (rand() - 0.5) * 160;
+      if (rand() > 0.35) trees.push({ pos: [x, VALLEY_Y, z], scale: 1.5 + rand() * 2 });
+      else rocks.push({ pos: [x, VALLEY_Y, z], scale: 1 + rand() * 2, rot: [rand() * Math.PI, rand() * Math.PI, 0] });
     }
-    
     return { trees, rocks, hills };
   }, []);
 
   return (
     <group>
-      {/* Ground */}
-      <RigidBody type="fixed" restitution={0.2} friction={1}>
-        <Box args={[140, 1, 140]} position={[0, -0.5, 0]} receiveShadow>
-          <meshStandardMaterial color="#8D6238" /> {/* Earthy Brown */}
-        </Box>
-      </RigidBody>
-      
-      {/* Visual Grid for speed reference */}
-      <Grid position={[0, 0.01, 0]} args={[100, 100]} cellColor="#FEDD00" sectionColor="#009A44" fadeDistance={50} />
-
-      {/* Render the generated beautiful terrain features */}
-      {objects.hills.map((hill, i) => <Hill key={`h-${i}`} position={hill.pos} scale={hill.scale} />)}
-      {objects.trees.map((tree, i) => <Tree key={`t-${i}`} position={tree.pos} scale={tree.scale} />)}
-      {objects.rocks.map((rock, i) => <Rock key={`r-${i}`} position={rock.pos} scale={rock.scale} rotation={rock.rot} />)}
-
+      <mesh position={[0, VALLEY_Y, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <circleGeometry args={[220, 48]} />
+        <meshStandardMaterial color="#6B8E23" />
+      </mesh>
+      {hills.map((h, i) => (
+        <Sphere key={i} args={[1, 16, 16]} position={h.pos} scale={h.scale}>
+          <meshStandardMaterial color="#556B2F" roughness={1} />
+        </Sphere>
+      ))}
+      {trees.map((t, i) => <Tree key={i} position={t.pos} scale={t.scale} />)}
+      {rocks.map((r, i) => (
+        <Dodecahedron key={i} args={[1]} position={r.pos} rotation={r.rot} scale={r.scale}>
+          <meshStandardMaterial color="#808080" roughness={1} />
+        </Dodecahedron>
+      ))}
     </group>
   );
 }

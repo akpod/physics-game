@@ -1,4 +1,5 @@
-import { useState, Suspense, useEffect } from 'react';
+import { Suspense, useEffect } from 'react';
+import type { ComponentType } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { Sky } from '@react-three/drei';
@@ -8,117 +9,119 @@ import UIOverlay from './components/UIOverlay';
 import MobileControls from './components/MobileControls';
 import MainMenu from './components/MainMenu';
 import LevelSelect from './components/LevelSelect';
-import GameScoreUI from './components/GameScoreUI';
+import ResultsUI from './components/ResultsUI';
 import QuizUI from './components/QuizUI';
 import RegistrationUI from './components/RegistrationUI';
 import LeaderboardUI from './components/LeaderboardUI';
 import { useGameStore } from './store/gameStore';
+import type { LevelId } from './store/gameStore';
+import { G } from './levels/levelData';
 
-// Levels
 import Level1Motion from './levels/Level1Motion';
 import Level2Forces from './levels/Level2Forces';
 import Level3Gravity from './levels/Level3Gravity';
-// import Level4Projectile from './levels/Level4Projectile';
-import Level5Friction from './levels/Level5Friction';
-import Level6Kinematics from './levels/Level6Kinematics';
-// import Level7Wind from './levels/Level7Wind';
-// import Level8Puzzles from './levels/Level8Puzzles';
-import Level9Pendulum from './levels/Level9Pendulum';
-// import Level10Gauntlet from './levels/Level10Gauntlet';
-import Level11Seesaw from './levels/Level11Seesaw';
-import Level12Magnets from './levels/Level12Magnets';
+import Level4Friction from './levels/Level4Friction';
+import Level5RelativeMotion from './levels/Level5RelativeMotion';
+import Level6Pendulum from './levels/Level6Pendulum';
+import Level7Torque from './levels/Level7Torque';
+import Level8Magnetism from './levels/Level8Magnetism';
+import Level9Projectile from './levels/Level9Projectile';
 import SandboxMode from './levels/SandboxMode';
 
-export type LevelType = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 'sandbox';
+const LEVEL_COMPONENTS: Record<string, ComponentType> = {
+  1: Level1Motion,
+  2: Level2Forces,
+  3: Level3Gravity,
+  4: Level4Friction,
+  5: Level5RelativeMotion,
+  6: Level6Pendulum,
+  7: Level7Torque,
+  8: Level8Magnetism,
+  9: Level9Projectile,
+  sandbox: SandboxMode,
+};
 
-// A small component to hook into R3F useFrame for global timer logic
-const TimerTicker = () => {
-    const tickTimer = useGameStore(s => s.tickTimer);
-    useFrame((_state: any, delta: number) => {
-       tickTimer(delta);
-    });
-    return null;
+/** Drives the level timer from inside the render loop. */
+function TimerTicker() {
+  const tickTimer = useGameStore(s => s.tickTimer);
+  useFrame((_, delta) => tickTimer(Math.min(delta, 0.1)));
+  return null;
 }
 
-function App() {
-  const [currentLevel, setCurrentLevel] = useState<LevelType>(1);
-  const [isPaused, setIsPaused] = useState(false);
-  const [showHint, setShowHint] = useState(false);
+function Level({ id }: { id: LevelId }) {
+  const Comp = LEVEL_COMPONENTS[String(id)] ?? Level1Motion;
+  return <Comp />;
+}
 
-  const { currentScreen, startTimer, resetTimer } = useGameStore();
+export default function App() {
+  const currentScreen = useGameStore(s => s.currentScreen);
+  const currentLevel = useGameStore(s => s.currentLevel);
+  const attempt = useGameStore(s => s.attempt);
+  const paused = useGameStore(s => s.paused);
 
+  const inGame = currentScreen === 'playing' || currentScreen === 'quiz' || currentScreen === 'results';
+
+  // Esc / P toggles the pause menu while playing.
   useEffect(() => {
-     if (currentScreen === 'playing') {
-        resetTimer();
-        startTimer();
-     }
-  }, [currentScreen, currentLevel]);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Escape' && e.code !== 'KeyP') return;
+      const s = useGameStore.getState();
+      if (s.currentScreen === 'playing') s.setPaused(!s.paused);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-  const renderLevel = () => {
-    switch (currentLevel) {
-      case 1: return <Level1Motion />;
-      case 2: return <Level2Forces />;
-      case 3: return <Level3Gravity />;
-      // case 4: return <Level4Projectile />;
-      case 4: return <Level5Friction />;
-      case 5: return <Level6Kinematics />;
-      // case 6: return <Level7Wind />;
-      case 6: return <Level9Pendulum />;
-      case 7: return <Level11Seesaw />;
-      case 8: return <Level12Magnets />;
-      case 'sandbox': return <SandboxMode />;
-      default: return <Level1Motion />;
-    }
-  };
+  // Pause automatically when the tab is hidden.
+  useEffect(() => {
+    const onVis = () => {
+      const s = useGameStore.getState();
+      if (document.hidden && s.currentScreen === 'playing') s.setPaused(true);
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   return (
-    <div style={{ width: '100vw', height: '100vh', background: '#121212', overflow: 'hidden' }}>
-      
-      {/* Menus */}
+    <div className="app-root">
       {currentScreen === 'register' && <RegistrationUI />}
       {currentScreen === 'menu' && <MainMenu />}
-      {currentScreen === 'levelSelect' && <LevelSelect setCurrentLevel={setCurrentLevel} />}
+      {currentScreen === 'levelSelect' && <LevelSelect />}
       {currentScreen === 'leaderboard' && <LeaderboardUI />}
-      {currentScreen === 'levelComplete' && <GameScoreUI currentLevel={currentLevel} setCurrentLevel={setCurrentLevel} />}
-      {currentScreen === 'quiz' && <QuizUI currentLevel={currentLevel} setCurrentLevel={setCurrentLevel} />}
-      
-      {/* Game View */}
-      {(currentScreen === 'playing' || currentScreen === 'levelComplete' || currentScreen === 'quiz') && (
+
+      {inGame && (
         <>
-          <Canvas shadows camera={{ position: [0, 5, 10], fov: 50 }}>
+          <Canvas shadows dpr={[1, 1.75]} camera={{ position: [0, 5, 10], fov: 55, far: 600 }}>
             <Suspense fallback={null}>
               <color attach="background" args={['#87CEEB']} />
-              <ambientLight intensity={0.5} />
-              <directionalLight castShadow position={[10, 20, 10]} intensity={1.5} />
-              
-              <Sky sunPosition={[100, 20, 100]} turbidity={0.1} rayleigh={0.5} />
-              
-              {/* Ticker inside canvas context */}
+              <fog attach="fog" args={['#bfe3f5', 80, 260]} />
+              <ambientLight intensity={0.6} />
+              <directionalLight
+                castShadow
+                position={[20, 40, 15]}
+                intensity={1.6}
+                shadow-mapSize={[2048, 2048]}
+                shadow-camera-left={-40}
+                shadow-camera-right={40}
+                shadow-camera-top={40}
+                shadow-camera-bottom={-40}
+                shadow-camera-far={120}
+              />
+              <Sky sunPosition={[100, 30, 100]} turbidity={0.2} rayleigh={0.5} />
               <TimerTicker />
-
-              {/* Rapier Physics World */}
-              <Physics paused={isPaused} gravity={[0, -9.81, 0]}>
-                 <PhysicsWorld />
-                 {renderLevel()}
+              <Physics paused={paused || currentScreen !== 'playing'} gravity={[0, -G, 0]}>
+                <PhysicsWorld />
+                <Level key={`${currentLevel}-${attempt}`} id={currentLevel} />
               </Physics>
             </Suspense>
           </Canvas>
 
-          {currentScreen === 'playing' && (
-            <UIOverlay 
-              currentLevel={currentLevel} 
-              setCurrentLevel={setCurrentLevel} 
-              isPaused={isPaused} 
-              setIsPaused={setIsPaused}
-              showHint={showHint}
-              setShowHint={setShowHint}
-            />
-          )}
-          {currentScreen === 'playing' && <MobileControls />}
+          {currentScreen === 'playing' && <UIOverlay />}
+          {currentScreen === 'playing' && !paused && <MobileControls />}
+          {currentScreen === 'quiz' && <QuizUI />}
+          {currentScreen === 'results' && <ResultsUI />}
         </>
       )}
     </div>
   );
 }
-
-export default App;

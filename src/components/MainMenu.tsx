@@ -1,83 +1,57 @@
+import { useEffect, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 import { audioManager } from '../audio/AudioManager';
-import { useGameStore } from '../store/gameStore';
-import { useEffect } from 'react';
-import { getTranslation } from '../i18n';
+import { useGameStore, highestUnlocked } from '../store/gameStore';
+import { useT } from '../useT';
 import type { Language } from '../i18n';
 
+const LANGS: { code: Language; label: string }[] = [
+  { code: 'en', label: 'EN' }, { code: 'am', label: 'አማ' }, { code: 'om', label: 'OM' }, { code: 'ti', label: 'ትግ' },
+];
+
 export default function MainMenu() {
+  const t = useT();
   const setScreen = useGameStore(s => s.setScreen);
+  const startLevel = useGameStore(s => s.startLevel);
+  const unlocked = useGameStore(s => s.unlockedLevels);
+  const username = useGameStore(s => s.username);
   const language = useGameStore(s => s.language);
   const setLanguage = useGameStore(s => s.setLanguage);
+  const [muted, setMuted] = useState(audioManager.muted);
 
   useEffect(() => {
     audioManager.init();
     audioManager.playMainMenuMusic();
-    return () => {
-      audioManager.stopMainMenuMusic();
-    };
+    return () => audioManager.stopMainMenuMusic();
   }, []);
 
-  const handlePlay = () => {
-    audioManager.init();
-    audioManager.playUIClick();
-    setScreen('playing');
-  };
-
-  const handleLevelSelect = () => {
-    audioManager.init();
-    audioManager.playUIClick();
-    setScreen('levelSelect');
-  };
-
-  const handleLeaderboard = () => {
-    audioManager.init();
-    audioManager.playUIClick();
-    setScreen('leaderboard');
-  };
+  const click = () => { audioManager.init(); audioManager.playUIClick(); };
 
   return (
-    <div className="ui-overlay" style={{ justifyContent: 'center', alignItems: 'center', background: 'rgba(18, 18, 18, 0.85)', zIndex: 50, pointerEvents: 'auto' }}>
-      
-      {/* Language Switcher */}
-      <div style={{ position: 'absolute', top: '20px', right: '20px', display: 'flex', gap: '10px' }}>
-        {(['en', 'am', 'om', 'ti'] as Language[]).map(lang => (
-            <button key={lang} className="btn" 
-              style={{
-                 padding: '5px 10px', 
-                 fontSize: '14px', 
-                 opacity: language === lang ? 1 : 0.5,
-                 background: language === lang ? 'var(--ethiopia-green)' : '#333'
-              }}
-              onClick={() => {
-                 audioManager.init();
-                 audioManager.playUIClick();
-                 setLanguage(lang);
-              }}>
-               {lang === 'en' ? 'EN' : lang === 'am' ? 'አማ' : lang === 'om' ? 'OM' : 'ትግ'}
-            </button>
+    <div className="screen">
+      <div className="top-right-row">
+        <button className="btn small-btn btn-grey" aria-label="sound" onClick={() => { audioManager.setMuted(!muted); setMuted(!muted); }}>
+          {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+        </button>
+        {LANGS.map(l => (
+          <button key={l.code} className={`btn small-btn ${language === l.code ? '' : 'btn-grey'}`}
+            onClick={() => { click(); setLanguage(l.code); }}>{l.label}</button>
         ))}
       </div>
 
       <div style={{ textAlign: 'center' }}>
-        <h1 style={{ fontSize: '48px', color: 'var(--ethiopia-green)', textShadow: '2px 2px 4px #000', marginBottom: '10px' }}>
-          {getTranslation(language, 'title')}
-        </h1>
-        <p style={{ color: 'var(--ethiopia-yellow)', fontSize: '20px', marginBottom: '40px' }}>
-          {getTranslation(language, 'subtitle')}
-        </p>
+        <div className="flag-stripe" />
+        <h1 className="game-title">{t('title')}</h1>
+        <p className="game-subtitle">{t('subtitle')}</p>
+        {username && <p className="welcome">👋 {username}</p>}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', width: '250px', margin: '0 auto' }}>
-          <button className="btn" style={{ padding: '15px', fontSize: '20px' }} onClick={handlePlay}>
-            {getTranslation(language, 'playGame')}
+        <div className="menu-buttons">
+          <button className="btn btn-lg" onClick={() => { click(); startLevel(highestUnlocked(unlocked)); }}>
+            {t('playGame')} — {t('levelWord')} {highestUnlocked(unlocked)}
           </button>
-          
-          <button className="btn" style={{ background: 'var(--ethiopia-yellow)', color: 'black', padding: '15px', fontSize: '20px' }} onClick={handleLevelSelect}>
-            {getTranslation(language, 'levelSelect')}
-          </button>
-
-          <button className="btn" style={{ background: 'var(--ethiopia-red)', color: 'white', padding: '15px', fontSize: '20px' }} onClick={handleLeaderboard}>
-            {getTranslation(language, 'leaderboard')}
-          </button>
+          <button className="btn btn-lg btn-yellow" onClick={() => { click(); setScreen('levelSelect'); }}>{t('levelSelect')}</button>
+          <button className="btn btn-lg btn-red" onClick={() => { click(); setScreen('leaderboard'); }}>{t('leaderboard')}</button>
+          <button className="btn btn-link" onClick={() => { click(); setScreen('register'); }}>{t('changeName')}</button>
         </div>
       </div>
     </div>

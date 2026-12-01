@@ -1,69 +1,44 @@
+import { Lock } from 'lucide-react';
 import { useGameStore } from '../store/gameStore';
 import { audioManager } from '../audio/AudioManager';
-import { getTranslation } from '../i18n';
+import { LEVELS } from '../levels/levelData';
+import { useT } from '../useT';
 
-interface Props {
-  setCurrentLevel: (level: any) => void;
-}
-
-export default function LevelSelect({ setCurrentLevel }: Props) {
-  const { setScreen, unlockedLevels, highScores, language } = useGameStore();
-
-  const handleSelect = (level: number | 'sandbox') => {
-    audioManager.init();
-    audioManager.playUIClick();
-    setCurrentLevel(level);
-    setScreen('playing');
-  };
-
-  const LevelButton = ({ level, title }: { level: number, title: string }) => {
-    const isUnlocked = unlockedLevels.includes(level);
-    const score = highScores[level];
-
-    return (
-      <button 
-        className="btn" 
-        onClick={() => isUnlocked && handleSelect(level)}
-        style={{ 
-          padding: '20px', 
-          fontSize: '18px', 
-          background: isUnlocked ? 'var(--ethiopia-green)' : '#555',
-          opacity: isUnlocked ? 1 : 0.6,
-          cursor: isUnlocked ? 'pointer' : 'not-allowed',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          minWidth: '150px'
-        }}
-      >
-        <span>{title}</span>
-        {isUnlocked && score && (
-          <div style={{ marginTop: '10px', fontSize: '14px', color: 'var(--ethiopia-yellow)' }}>
-            ★ {score.stars}/3
-            <br />
-            ⏱ {score.time.toFixed(1)}s
-          </div>
-        )}
-      </button>
-    );
-  };
+export default function LevelSelect() {
+  const t = useT();
+  const setScreen = useGameStore(s => s.setScreen);
+  const startLevel = useGameStore(s => s.startLevel);
+  const unlocked = useGameStore(s => s.unlockedLevels);
+  const highScores = useGameStore(s => s.highScores);
+  const click = () => { audioManager.init(); audioManager.playUIClick(); };
 
   return (
-    <div className="ui-overlay" style={{ justifyContent: 'center', alignItems: 'center', background: 'rgba(18, 18, 18, 0.95)', zIndex: 50, pointerEvents: 'auto' }}>
-      <h1 style={{ fontSize: '36px', color: 'var(--ethiopia-yellow)', marginBottom: '40px' }}>{getTranslation(language, 'selectLevel')}</h1>
-      
-      <div style={{ display: 'flex', gap: '20px', flexWrap: 'wrap', justifyContent: 'center', maxWidth: '800px' }}>
-        {[1, 2, 3, 4, 5, 6, 7, 8].map(level => (
-          <LevelButton key={level} level={level as any} title={`${level}. ${getTranslation(language, 'levelWord')}`} />
-        ))}
-        
-        <button className="btn" style={{ background: 'var(--ethiopia-red)', padding: '20px' }} onClick={() => handleSelect('sandbox')}>
-          {getTranslation(language, 'sandboxMode')}
+    <div className="screen scroll">
+      <h1 className="screen-title">{t('selectLevel')}</h1>
+      <div className="level-grid">
+        {LEVELS.map(info => {
+          const open = unlocked.includes(info.id);
+          const score = highScores[info.id];
+          return (
+            <button key={info.id} className={`level-card ${open ? '' : 'locked'}`} disabled={!open}
+              onClick={() => { click(); startLevel(info.id); }}>
+              <div className="level-card-title">{open ? t(`level${info.id}Title`) : <><Lock size={16} /> {info.id}</>}</div>
+              <div className="level-card-unit">📘 {t('gradeWord')} {info.grade} · {t('unitWord')} {info.unit}: {t(info.unitTitle)}</div>
+              {score && (
+                <div className="level-card-score">
+                  {'★'.repeat(score.stars)}{'☆'.repeat(3 - score.stars)} · ⏱ {score.time.toFixed(1)}s
+                </div>
+              )}
+            </button>
+          );
+        })}
+        <button className="level-card sandbox" onClick={() => { click(); startLevel('sandbox'); }}>
+          <div className="level-card-title">🧪 {t('sandboxMode')}</div>
+          <div className="level-card-unit">{t('sandboxDesc')}</div>
         </button>
       </div>
-
-      <button className="btn" style={{ marginTop: '50px', background: 'transparent', border: '2px solid white' }} onClick={() => setScreen('menu')}>
-        {getTranslation(language, 'backToMenu')}
+      <button className="btn btn-outline" style={{ marginTop: 30 }} onClick={() => { click(); setScreen('menu'); }}>
+        {t('backToMenu')}
       </button>
     </div>
   );

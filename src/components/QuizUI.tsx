@@ -1,117 +1,72 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { audioManager } from '../audio/AudioManager';
-import type { LevelType } from '../App';
-import { getTranslation } from '../i18n';
+import { getLevel } from '../levels/levelData';
+import { useT } from '../useT';
+import TextbookBadge from './TextbookBadge';
 
-interface Props {
-  currentLevel: LevelType;
-  setCurrentLevel: (level: any) => void;
-}
+export default function QuizUI() {
+  const t = useT();
+  const currentLevel = useGameStore(s => s.currentLevel);
+  const time = useGameStore(s => s.currentLevelTime);
+  const submitQuiz = useGameStore(s => s.submitQuiz);
+  const [selected, setSelected] = useState<number | null>(null);
 
-const levelQuizzes: Record<number, { question: string, options: string[], answer: number, timeToBeat: number }> = {
-  1: {
-    question: "q1Title",
-    options: ["q1O1", "q1O2", "q1O3", "q1O4"],
-    answer: 1, // Velocity
-    timeToBeat: 12
-  },
-  2: {
-    question: "q2Title",
-    options: ["q2O1", "q2O2", "q2O3", "q2O4"],
-    answer: 2, // More Force
-    timeToBeat: 20
-  },
-  3: {
-    question: "q3Title",
-    options: ["q3O1", "q3O2", "q3O3", "q3O4"],
-    answer: 0, // Yes, much faster
-    timeToBeat: 12
-  },
-  4: {
-    question: "q5Title",
-    options: ["q5O1", "q5O2", "q5O3", "q5O4"],
-    answer: 2, // lower friction
-    timeToBeat: 15
-  },
-  5: {
-    question: "q6Title",
-    options: ["q6O1", "q6O2", "q6O3", "q6O4"],
-    answer: 0,
-    timeToBeat: 25
-  },
-  6: {
-    question: "q9Title",
-    options: ["q9O1", "q9O2", "q9O3", "q9O4"],
-    answer: 1,
-    timeToBeat: 30
-  }
-};
+  const info = typeof currentLevel === 'number' ? getLevel(currentLevel) : undefined;
+  // Shuffle answer order once per quiz so the right answer isn't always in the same spot.
+  const [order] = useState(() => {
+    const idx = [0, 1, 2, 3];
+    for (let i = idx.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [idx[i], idx[j]] = [idx[j], idx[i]];
+    }
+    return idx;
+  });
 
-export default function QuizUI({ currentLevel, setCurrentLevel }: Props) {
-  const { submitQuizAndComplete, setScreen, resetTimer, language } = useGameStore();
-  const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  if (!info) return null;
+  const quiz = info.quiz;
+  const correct = selected !== null && selected === quiz.answer;
 
-  if (currentLevel === 'sandbox') return null;
-
-  const quizData = levelQuizzes[currentLevel];
-  if (!quizData) return null;
-
-  const handleSubmit = (index: number) => {
+  const choose = (i: number) => {
+    if (selected !== null) return;
     audioManager.init();
-    audioManager.playUIClick();
-    setSelectedOption(index);
-    
-    // Slight delay so they can see if they were right/wrong
-    setTimeout(() => {
-        const isCorrect = index === quizData.answer;
-        submitQuizAndComplete(currentLevel, quizData.timeToBeat, isCorrect);
-        
-        if (isCorrect && typeof currentLevel === 'number' && currentLevel < 7) {
-            setCurrentLevel((currentLevel + 1) as any);
-            resetTimer();
-            setScreen('playing');
-        } else {
-            setScreen('levelSelect');
-        }
-    }, 1500);
+    setSelected(i);
+    if (i === quiz.answer) audioManager.playWinLevel(); else audioManager.playWrong();
   };
 
   return (
-    <div className="ui-overlay" style={{ justifyContent: 'center', alignItems: 'center', background: 'rgba(18, 18, 18, 0.95)', zIndex: 100, pointerEvents: 'auto' }}>
-      <div style={{ textAlign: 'center', background: '#2B2B2B', padding: '40px', borderRadius: '20px', borderTop: '10px solid var(--ethiopia-yellow)', maxWidth: '600px' }}>
-        <h2 style={{ fontSize: '32px', color: 'white', marginBottom: '10px' }}>{getTranslation(language, 'quizTitle')}</h2>
-        <p style={{ fontSize: '18px', color: '#ccc', marginBottom: '30px' }}>
-           {getTranslation(language, 'quizDesc')}
-        </p>
+    <div className="modal-backdrop">
+      <div className="panel quiz-panel" style={{ borderTopColor: 'var(--ethiopia-yellow)' }}>
+        <h2>{t('quizTitle')}</h2>
+        <TextbookBadge level={info.id} />
+        <p className="muted">{t('time')}: {time.toFixed(1)}s · {t('quizDesc')}</p>
+        <h3 className="quiz-question">{t(quiz.question)}</h3>
 
-        <h3 style={{ fontSize: '24px', color: 'var(--ethiopia-green)', marginBottom: '30px' }}>
-          {getTranslation(language, quizData.question)}
-        </h3>
-
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-          {quizData.options.map((opt, i) => {
-            
-            // Determine button color based on selection state
-            let bg = '#444';
-            if (selectedOption !== null) {
-               if (i === quizData.answer) bg = 'var(--ethiopia-green)'; // Always reveal correct answer
-               else if (i === selectedOption) bg = 'var(--ethiopia-red)'; // Red if they picked the wrong one
+        <div className="quiz-grid">
+          {order.map((i) => {
+            let cls = 'btn quiz-option';
+            if (selected !== null) {
+              if (i === quiz.answer) cls += ' correct';
+              else if (i === selected) cls += ' wrong';
+              else cls += ' faded';
             }
-
             return (
-                <button 
-                  key={i} 
-                  className="btn" 
-                  style={{ background: bg, padding: '20px', fontSize: '18px' }}
-                  onClick={() => selectedOption === null && handleSubmit(i)}
-                  disabled={selectedOption !== null}
-                >
-                  {getTranslation(language, opt)}
-                </button>
+              <button key={i} className={cls} onClick={() => choose(i)} disabled={selected !== null}>
+                {t(quiz.options[i])}
+              </button>
             );
           })}
         </div>
+
+        {selected !== null && (
+          <div className={`quiz-feedback ${correct ? 'ok' : 'bad'}`}>
+            <strong>{correct ? `✅ ${t('correctWord')}` : `❌ ${t('wrongWord')}`}</strong>
+            <p>{t(quiz.explain)}</p>
+            <button className="btn btn-lg" onClick={() => { audioManager.playUIClick(); submitQuiz(correct); }}>
+              {t('continueWord')}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,77 +1,70 @@
-import React from 'react';
-import { Play, Pause, HelpCircle, RefreshCw } from 'lucide-react';
-import type { LevelType } from '../App';
-
-interface Props {
-  currentLevel: LevelType;
-  setCurrentLevel: React.Dispatch<React.SetStateAction<LevelType>>;
-  isPaused: boolean;
-  setIsPaused: React.Dispatch<React.SetStateAction<boolean>>;
-  showHint: boolean;
-  setShowHint: React.Dispatch<React.SetStateAction<boolean>>;
-}
-
+import { useState } from 'react';
+import { Pause, Play, HelpCircle, RotateCcw, Home, List } from 'lucide-react';
 import { audioManager } from '../audio/AudioManager';
 import { useGameStore } from '../store/gameStore';
-import { getTranslation } from '../i18n';
+import { useT } from '../useT';
 import TelemetryHUD from './TelemetryHUD';
+import TextbookBadge from './TextbookBadge';
 
-export default function UIOverlay({ currentLevel, setCurrentLevel, isPaused, setIsPaused, showHint, setShowHint }: Props) {
-  const { finishLevelPhase1, language } = useGameStore();
+const click = () => { audioManager.init(); audioManager.playUIClick(); };
 
-  const titleKey = currentLevel === 'sandbox' ? 'sandboxMode' : `level${currentLevel}Title`;
-  const descKey = currentLevel === 'sandbox' ? 'sandboxDesc' : `level${currentLevel}Desc`;
-  const hintKey = currentLevel === 'sandbox' ? 'sandboxHint' : `level${currentLevel}Hint`;
+export default function UIOverlay() {
+  const t = useT();
+  const currentLevel = useGameStore(s => s.currentLevel);
+  const paused = useGameStore(s => s.paused);
+  const goal = useGameStore(s => s.levelGoalReached);
+  const setPaused = useGameStore(s => s.setPaused);
+  const restartLevel = useGameStore(s => s.restartLevel);
+  const setScreen = useGameStore(s => s.setScreen);
+  const [showHint, setShowHint] = useState(false);
+  // Start collapsed on small screens so the 3D view stays visible; tap the card to expand.
+  const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 600);
 
-  const playClick = () => {
-    audioManager.init();
-    audioManager.playUIClick();
-  };
+  const isSandbox = currentLevel === 'sandbox';
+  const prefix = isSandbox ? 'sandbox' : `level${currentLevel}`;
+  const title = isSandbox ? t('sandboxMode') : t(`${prefix}Title`);
 
   return (
     <div className="ui-overlay">
       <div className="hud-top-right">
-        <button className="btn" style={{ padding: '8px' }} onClick={() => { playClick(); setIsPaused(!isPaused); }}>
-          {isPaused ? <Play size={24} /> : <Pause size={24} />}
+        <button className="btn icon-btn" aria-label={t('pause')} onClick={() => { click(); setPaused(!paused); }}>
+          {paused ? <Play size={22} /> : <Pause size={22} />}
         </button>
-        <button className="btn" style={{ padding: '8px' }} onClick={() => { playClick(); setShowHint(!showHint); }}>
-          <HelpCircle size={24} />
+        <button className="btn icon-btn" aria-label={t('hint')} onClick={() => { click(); setShowHint(!showHint); }}>
+          <HelpCircle size={22} />
         </button>
-        <button className="btn" style={{ padding: '8px' }} onClick={() => { playClick(); window.location.reload(); }}>
-          <RefreshCw size={24} />
+        <button className="btn icon-btn" aria-label={t('restart')} onClick={() => { click(); restartLevel(); }}>
+          <RotateCcw size={22} />
         </button>
       </div>
 
-      <div className="level-info">
-        <h1>{getTranslation(language, titleKey)}</h1>
-        <p>{getTranslation(language, descKey)}</p>
-        
-        {showHint && (
-          <div style={{ marginTop: '10px', color: '#FEDD00', fontSize: '14px', fontStyle: 'italic' }}>
-            💡 {getTranslation(language, 'hint')}: {getTranslation(language, hintKey)}
-          </div>
+      <div className="level-info" onClick={() => setCollapsed(!collapsed)}>
+        <h1>{title}</h1>
+        {typeof currentLevel === 'number' && <TextbookBadge level={currentLevel} compact={collapsed} />}
+        {!collapsed && <p>{t(isSandbox ? 'sandboxDesc' : `${prefix}Desc`)}</p>}
+        {!collapsed && showHint && (
+          <div className="hint">💡 {t('hint')}: {t(isSandbox ? 'sandboxHint' : `${prefix}Hint`)}</div>
         )}
-
-        <div style={{ marginTop: '15px', display: 'flex', gap: '10px' }}>
-          {currentLevel !== 1 && (
-            <button className="btn" style={{ fontSize: '14px', padding: '8px 12px' }} 
-              onClick={() => {
-                playClick();
-                if(currentLevel === 'sandbox') setCurrentLevel(5);
-                else setCurrentLevel((currentLevel - 1) as LevelType);
-              }}>
-              {getTranslation(language, 'back')}
-            </button>
-          )}
-          {currentLevel !== 'sandbox' && (
-             <button className="btn" style={{ fontSize: '14px', padding: '8px 12px' }} onClick={() => { playClick(); finishLevelPhase1(); }}>
-               {getTranslation(language, 'nextLevel')}
-             </button>
-          )}
-        </div>
+        {!collapsed && <div className="controls-line">{t('controlsHelp')}</div>}
       </div>
-      
+
+      {goal && !isSandbox && <div className="goal-banner">🎉 {t('goalReached')}</div>}
+
       <TelemetryHUD />
+
+      {paused && (
+        <div className="modal-backdrop">
+          <div className="panel" style={{ borderTopColor: 'var(--ethiopia-yellow)' }}>
+            <h2>{t('paused')}</h2>
+            <div className="menu-buttons">
+              <button className="btn btn-lg" onClick={() => { click(); setPaused(false); }}><Play size={18} /> {t('resume')}</button>
+              <button className="btn btn-lg btn-yellow" onClick={() => { click(); restartLevel(); }}><RotateCcw size={18} /> {t('restart')}</button>
+              <button className="btn btn-lg btn-grey" onClick={() => { click(); setScreen('levelSelect'); }}><List size={18} /> {t('levelSelect')}</button>
+              <button className="btn btn-lg btn-grey" onClick={() => { click(); setScreen('menu'); }}><Home size={18} /> {t('mainMenu')}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
