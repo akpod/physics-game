@@ -8,5 +8,8 @@ export default defineConfig({
     proxy: {
       '/api': 'http://localhost:3001'
     }
-  }
+  },
+  build: {
+    chunkSizeWarningLimit: 3000, // three.js + Rapier (WASM) are large by nature
+  },
 })

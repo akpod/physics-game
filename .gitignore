@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# local leaderboard data
+leaderboard.json
+leaderboard.json.tmp

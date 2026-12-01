@@ -1,7 +1,7 @@
 export type Language = 'en' | 'am' | 'om' | 'ti';
 
 type Translations = {
-  [key in Language]: Record<string, any>;
+  [key in Language]: Record<string, string>;
 };
 
 export const i18n: Translations = {
@@ -22,42 +22,30 @@ export const i18n: Translations = {
     sandboxHint: "Click to spawn objects. Have fun!",
     
     // Levels info
-    level1Title: "1. Motion (Speed & Acceleration)",
-    level1Desc: "Reach the green pad. Move: W/A/S/D. Sprint: Shift. Jump: Space. Pick up/Drop: E.",
-    level1Hint: "Acceleration is the rate of change of velocity. Speed boosts will increase your acceleration!",
-    
-    level2Title: "2. Forces (Newton's Laws)",
-    level2Desc: "Experiment with pushing the light and heavy boxes.",
-    level2Hint: "F = ma. A heavier box requires more force to accelerate the same amount.",
-    
-    level3Title: "3. Gravity",
-    level3Desc: "Jump across the platforms.",
-    level3Hint: "Gravity pulls objects down at 9.8m/s². Watch out for the low-gravity zones!",
-
-
+    level1Title: "1. Motion in a Straight Line",
+    level1Desc: "Run down the track to the green goal. The 12 m gap can only be crossed with a sprinting jump (hold Shift).",
+    level1Hint: "Speed = distance ÷ time. You stay in the air about 1.6 s, so walking (6 m/s) you jump about 10 m, but sprinting (11 m/s) about 18 m.",
+    level2Title: "2. Force & Newton's Laws",
+    level2Desc: "The goal tower is too high to jump onto. Move a box next to it and use it as a step.",
+    level2Hint: "F = ma: the same push gives the light 8 kg box a big acceleration but the 150 kg box only a tiny one. Carry the light box with E.",
+    level3Title: "3. Gravity & Free Fall",
+    level3Desc: "The goal tower is 7 m high – too high to reach on Earth. Jump from the blue Moon zone, where gravity is 6 times weaker.",
+    level3Hint: "Jump height h = v²/2g. With g = 1.6 m/s² instead of 9.8 m/s² the same jump goes about 6 times higher. All objects fall with the same g, whatever their mass.",
     level4Title: "4. Friction",
-    level4Desc: "Slide across the ice and sand surfaces to reach the goal.",
-    level4Hint: "Sand has a high coefficient of friction, slowing you down quickly. Ice has almost none!",
-
-    level5Title: "5. Kinematics (Moving Platforms)",
-    level5Desc: "Time your jumps across the moving platforms.",
-    level5Hint: "Pay attention to your relative velocity when jumping off a moving object.",
-
-
-
-    level6Title: "6. Energy (Pendulums)",
-    level6Desc: "Dodge the massive swinging pendulums.",
-    level6Hint: "A pendulum swings fastest at its lowest point.",
-
-
-    level7Title: "7. Torque & Balance (Seesaw)",
-    level7Desc: "Cross the seesaw before it tips over.",
-    level7Hint: "Keep your center of mass closer to the fulcrum to maintain balance!",
-
-    level8Title: "8. Magnetism (Attraction)",
-    level8Desc: "Watch the giant magnet attract the silver block. Try to pick the block up!",
-    level8Hint: "Magnetic force follows the inverse-square law; the closer it gets, the stronger it pulls!",
-
+    level4Desc: "Cross on the ice lane or the sand lane to reach the goal. Watch μ in the stats panel.",
+    level4Hint: "Friction f = μN. On ice (μ ≈ 0) you keep sliding and can hardly turn; on sand (high μ) you are slow but stop at once.",
+    level5Title: "5. Relative Velocity",
+    level5Desc: "Ride the moving platforms to the goal. Time your jumps.",
+    level5Hint: "Standing on a platform you move with it: your velocity relative to the ground = your velocity relative to the platform + the platform's velocity.",
+    level6Title: "6. Simple Pendulum",
+    level6Desc: "Cross the bridge without being knocked off by the pendulums. Each one shows its length L and period T.",
+    level6Hint: "T = 2π√(L/g): the longer the pendulum, the slower it swings. The bob is fastest at the lowest point – cross when it is out at the side.",
+    level7Title: "7. Torque & Equilibrium",
+    level7Desc: "Cross the seesaw to the raised goal. Carry sandbags (E) onto the near end so the far end stays up while you walk across.",
+    level7Hint: "Torque τ = F × d. Three 25 kg bags 6 m from the pivot (75 × 6 = 450) beat you (60 kg) at 7 m (60 × 7 = 420), so the far end stays raised.",
+    level8Title: "8. Magnetism",
+    level8Desc: "Stand on the yellow button on the blue platform to flip its magnet. Like poles repel and lift you up to the goal.",
+    level8Hint: "Like poles (N–N) repel, unlike poles (N–S) attract. Steel is attracted by magnets; wood is not.",
     // Score / Quiz / Leaderboard / Registration
     levelComplete: "Level Complete!",
     time: "Time",
@@ -83,7 +71,7 @@ export const i18n: Translations = {
     usernameWord: "Username",
     totalTime: "Total Time",
     youWord: "(You)",
-    quizDesc: "Answer this question to get 3 stars and unlock the next level!",
+    quizDesc: "Answer correctly to earn a star and unlock the next level!",
     trueAns: "True",
     falseAns: "False",
 
@@ -145,7 +133,60 @@ export const i18n: Translations = {
     q10O1: "Friction",
     q10O2: "Tension",
     q10O3: "Gravity",
-    q10O4: "Normal Force"
+    q10O4: "Normal Force",
+    level9Title: "9. Projectile Motion",
+    level9Desc: "Step on the θ +5° / θ −5° pads to set the cannon angle, then step on FIRE. Hit the target 14 m away.",
+    level9Hint: "Range R = v²·sin(2θ)/g. For a fixed speed the range is largest at θ = 45°. 30° and 60° give the same range!",
+    q11Title: "Where should you put a weight on a seesaw to make the biggest torque?",
+    q11O1: "Right on the pivot",
+    q11O2: "Far from the pivot",
+    q11O3: "Torque does not depend on position",
+    q11O4: "Under the plank",
+    q12Title: "What happens when two like magnetic poles (N and N) face each other?",
+    q12O1: "They attract",
+    q12O2: "They repel",
+    q12O3: "Nothing happens",
+    q12O4: "They become heavier",
+    q1Explain: "Sprinting increases your velocity (speed in a given direction). Your mass, gravity and volume do not change when you run faster.",
+    q2Explain: "From F = ma: to give a larger mass the same acceleration, you need a larger force.",
+    q3Explain: "Gravity pulls every object toward the Earth. Without air resistance all objects fall with the same acceleration g ≈ 9.8 m/s², whatever their mass.",
+    q4Explain: "R = v² sin(2θ)/g is largest when sin(2θ) = 1, i.e. 2θ = 90°, so θ = 45° (ignoring air resistance).",
+    q5Explain: "Ice has a very small coefficient of friction μ, so the friction force f = μN is tiny and you keep sliding (Newton's first law).",
+    q6Explain: "Static friction between your feet and the platform makes you move with it, so your velocity relative to the platform is zero.",
+    q9Explain: "At the lowest point all the potential energy has become kinetic energy, so the bob moves fastest there. At the highest points it stops for an instant.",
+    q11Explain: "Torque τ = F × d. The farther a weight is from the pivot, the larger its turning effect.",
+    q12Explain: "Like magnetic poles (N–N or S–S) repel each other; unlike poles (N–S) attract.",
+    gradeWord: "Grade",
+    unitWord: "Unit",
+    unitG9U3: "Motion in a Straight Line",
+    unitG9U4: "Force, Work, Energy and Power",
+    unitG9U6: "Mechanical Oscillation and Sound Wave",
+    unitG10U2: "Uniformly Accelerated Motion",
+    unitG10U3: "Elasticity and Static Equilibrium of Rigid Body",
+    unitG10U5: "Magnetism",
+    unitG11U3: "Motion in One and Two Dimensions",
+    unitG11U4: "Dynamics",
+    unitG12U2: "Two-Dimensional Motion",
+    playerStats: "PLAYER STATS",
+    heading: "dir",
+    pause: "Pause",
+    restart: "Restart",
+    paused: "Paused",
+    resume: "Resume",
+    controlsHelp: "W/S move · A/D turn · Shift sprint · Space jump · E pick up/drop · Esc pause",
+    goalReached: "Goal reached!",
+    gameComplete: "You finished every level!",
+    starFinish: "Reached the goal",
+    starQuiz: "Answered the physics question",
+    starTime: "Beat the target time",
+    newBest: "NEW BEST",
+    retryToUnlock: "Answer the question correctly to unlock the next level.",
+    tryAgain: "Try again",
+    correctWord: "Correct!",
+    wrongWord: "Not quite.",
+    continueWord: "Continue",
+    changeName: "Change name",
+    leaderboardOffline: "Couldn't reach the global leaderboard – showing your own score.",
   },
   am: {
     title: "የኢትዮጵያ ፊዚክስ",
@@ -161,42 +202,30 @@ export const i18n: Translations = {
     sandboxDesc: "በፊዚክስ አካላት በነጻነት ይሞክሩ።",
     sandboxHint: "ለመፍጠር ጠቅ ያድርጉ።",
 
-    level1Title: "1. እንቅስቃሴ",
-    level1Desc: "ወደ አረንጓዴው ቦታ ይድረሱ። ኳሱን ለማንቀሳቀስ W,A,S,D ይጠቀሙ።",
-    level1Hint: "ፍጥነትዎን ለመጨመር የቀዩን መስመር ይጠቀሙ።",
-
-    level2Title: "2. ኃይል (የኒውተን ሕግ)",
-    level2Desc: "ቀላል እና ከባድ ሳጥኖችን በመግፋት ይሞክሩ።",
-    level2Hint: "F=ma. ከባድ ሳጥን ተጨማሪ ኃይል ይፈልጋል።",
-
-    level3Title: "3. ስበት (ግራቪቲ)",
-    level3Desc: "በመድረኮቹ ላይ ይዝለሉ።",
-    level3Hint: "ግራቪቲ ወደ ታች ይስባል። አነስተኛ ስበት ካላቸው ዞኖች ይጠንቀቁ!",
-
-
-    level4Title: "4. ፍሪክሽን (ግጭት)",
-    level4Desc: "ወደ መድረሻው ለመድረስ በበረዶ እና በአሸዋ ላይ ይንሸራተቱ።",
-    level4Hint: "አሸዋ ፍጥነትን ይቀንሳል፣ በረዶ ግን አያደናቅፍም።",
-
-    level5Title: "5. ኪነማቲክስ (ተንቀሳቃሽ መድረኮች)",
-    level5Desc: "በእንቅስቃሴ ላይ ባሉ መድረኮች መካከል ይዝለሉ።",
-    level5Hint: "ሲዘሉ አንጻራዊ ፍጥነትዎን ያስታውሱ።",
-
-
-
-    level6Title: "6. ኢነርጂ (ፔንዱለም)",
-    level6Desc: "የሚወዛወዙትን ፔንዱለሞች አምልጡ።",
-    level6Hint: "ፔንዱለም ዝቅተኛው ቦታ ላይ በፍጥነት ይንቀሳቀሳል።",
-
-
+    level1Title: "1. ቀጥተኛ እንቅስቃሴ",
+    level1Desc: "ወደ አረንጓዴው መድረሻ ይሩጡ። የ12 ሜትሩን ክፍተት ለመሻገር እየሮጡ (Shift) ይዝለሉ።",
+    level1Hint: "ፍጥነት = ርቀት ÷ ጊዜ። በአየር ላይ 1.6 ሰከንድ ያህል ይቆያሉ፤ በእግር (6 ሜ/ሰ) 10 ሜትር ያህል፣ እየሮጡ (11 ሜ/ሰ) 18 ሜትር ያህል ይዘላሉ።",
+    level2Title: "2. ኃይል እና የኒውተን ሕጎች",
+    level2Desc: "የመድረሻው ማማ ለመዝለል በጣም ከፍ ያለ ነው። ሳጥን አጠገቡ አስቀምጠው እንደ መወጣጫ ይጠቀሙ።",
+    level2Hint: "F = ma፡ ተመሳሳይ ግፊት ቀላሉን 8 ኪ.ግ ሳጥን በፍጥነት ያንቀሳቅሳል፤ 150 ኪ.ግ ሳጥኑን ግን በጣም ትንሽ። ቀላሉን ሳጥን በE ይሸከሙ።",
+    level3Title: "3. ስበት እና ነጻ ውድቀት",
+    level3Desc: "የመድረሻው ማማ 7 ሜትር ከፍታ አለው። ስበት 6 እጥፍ ደካማ ከሆነበት ሰማያዊ የጨረቃ ዞን ይዝለሉ።",
+    level3Hint: "የዝላይ ከፍታ h = v²/2g። g = 1.6 ሜ/ሰ² ሲሆን ተመሳሳይ ዝላይ 6 እጥፍ ያህል ከፍ ያደርሳል። ሁሉም ነገሮች ክብደታቸው ምንም ይሁን በተመሳሳይ g ይወድቃሉ።",
+    level4Title: "4. ሰበቃ (Friction)",
+    level4Desc: "በበረዶው ወይም በአሸዋው መስመር ተሻግረው መድረሻው ይድረሱ። μ ን በመረጃ ሰሌዳው ይመልከቱ።",
+    level4Hint: "ሰበቃ f = μN። በበረዶ ላይ (μ ≈ 0) መንሸራተቱ አይቆምም፤ በአሸዋ ላይ (ከፍተኛ μ) ቀርፋፋ ቢሆኑም ወዲያው ይቆማሉ።",
+    level5Title: "5. አንጻራዊ ፍጥነት",
+    level5Desc: "በሚንቀሳቀሱት መድረኮች ተሳፍረው ወደ መድረሻው ይሂዱ። ዝላይዎን በጊዜ ያድርጉ።",
+    level5Hint: "በመድረክ ላይ ሲቆሙ አብረውት ይንቀሳቀሳሉ፡ ከመሬት አንጻር ፍጥነትዎ = ከመድረኩ አንጻር ፍጥነትዎ + የመድረኩ ፍጥነት።",
+    level6Title: "6. ቀላል ፔንዱለም",
+    level6Desc: "ፔንዱለሞቹ ሳይገፉዎት ድልድዩን ይሻገሩ። እያንዳንዱ ርዝመቱን L እና ዑደቱን T ያሳያል።",
+    level6Hint: "T = 2π√(L/g)፡ ፔንዱለሙ በረዘመ ቁጥር በዝግታ ይወዛወዛል። ኳሱ በዝቅተኛው ቦታ በጣም ፈጣን ነው — ወደ ጎን ሲሆን ይሻገሩ።",
     level7Title: "7. ቶርክ እና ሚዛን",
-    level7Desc: "ሚዛኑን ሳትስቱ ማዶ ይሻገሩ።",
-    level7Hint: "ሚዛን ለመጠበቅ ማዕከል ውስጥ ለመሆን ይሞክሩ።",
-
-    level8Title: "8. ማግኔት",
-    level8Desc: "ትልቁ ማግኔት የብር ሳጥኑን ሲስብ ይመልከቱ። ሳጥኑን ለማንሳት ይሞክሩ!",
-    level8Hint: "በቀረቡ ቁጥር የመሳብ አቅሙ ይጨምራል።",
-
+    level7Desc: "ሲሶውን ተሻግረው ከፍ ወዳለው መድረሻ ይድረሱ። ሩቁ ጫፍ ከፍ ብሎ እንዲቆይ የአሸዋ ከረጢቶችን (E) ቅርቡ ጫፍ ላይ ያስቀምጡ።",
+    level7Hint: "ቶርክ τ = F × d። ከመሽከርከሪያው 6 ሜትር ላይ ያሉ ሦስት 25 ኪ.ግ ከረጢቶች (75 × 6 = 450) በ7 ሜትር ላይ ያሉትን እርስዎን (60 × 7 = 420) ያሸንፋሉ።",
+    level8Title: "8. ማግኔቲዝም",
+    level8Desc: "የሰማያዊው መድረክ ማግኔት እንዲገለበጥ ቢጫውን ቁልፍ ይርገጡ። ተመሳሳይ ዋልታዎች ይገፋፋሉ፤ ወደ መድረሻው ያነሱዎታል።",
+    level8Hint: "ተመሳሳይ ዋልታዎች (N–N) ይገፋፋሉ፤ ተቃራኒ ዋልታዎች (N–S) ይሳሳባሉ። ብረት በማግኔት ይሳባል፤ እንጨት አይሳብም።",
     levelComplete: "ደረጃውን ጨርሰዋል!",
     time: "ጊዜ",
     stars: "ኮከቦች",
@@ -221,7 +250,7 @@ export const i18n: Translations = {
     usernameWord: "ስም",
     totalTime: "አጠቃላይ ሰዓት",
     youWord: "(እርስዎ)",
-    quizDesc: "3 ኮከቦችን ለማግኘት እና ቀጣዩን ደረጃ ለመክፈት ይህንን ጥያቄ ይመልሱ!",
+    quizDesc: "ኮከብ ለማግኘት እና ቀጣዩን ደረጃ ለመክፈት በትክክል ይመልሱ!",
     trueAns: "እውነት",
     falseAns: "ሐሰት",
 
@@ -283,7 +312,51 @@ export const i18n: Translations = {
     q10O1: "ፍሪክሽን (Friction)",
     q10O2: "ውጥረት (Tension)",
     q10O3: "ስበት (Gravity)",
-    q10O4: "መደበኛ ኃይል (Normal Force)"
+    q10O4: "መደበኛ ኃይል (Normal Force)",
+    level9Title: "9. የተወርዋሪ እንቅስቃሴ",
+    level9Desc: "የመድፉን ማዕዘን ለመቀየር θ +5° / θ −5° ን ይርገጡ፣ ከዚያ FIRE ን ይርገጡ። 14 ሜትር ርቀት ላይ ያለውን ዒላማ ይምቱ።",
+    level9Hint: "ርቀት R = v²·sin(2θ)/g። ፍጥነቱ ቋሚ ሲሆን ርቀቱ ከፍተኛ የሚሆነው በθ = 45° ነው። 30° እና 60° እኩል ርቀት ይሰጣሉ!",
+    q11Title: "በሲሶው ላይ ትልቁን ቶርክ ለመፍጠር ክብደቱን የት ማስቀመጥ አለብዎት?",
+    q11O1: "በመሽከርከሪያው ላይ",
+    q11O2: "ከመሽከርከሪያው ርቆ",
+    q11O3: "ቶርክ በቦታ ላይ አይመሰረትም",
+    q11O4: "ከሳንቃው ስር",
+    q12Title: "ሁለት ተመሳሳይ የማግኔት ዋልታዎች (N እና N) ሲፋጠጡ ምን ይሆናል?",
+    q12O1: "ይሳሳባሉ",
+    q12O2: "ይገፋፋሉ",
+    q12O3: "ምንም አይሆንም",
+    q12O4: "ይከብዳሉ",
+    q1Explain: "መሮጥ ፍጥነትዎን (velocity) ይጨምራል። ክብደትዎ፣ ስበት እና መጠንዎ አይለወጡም።",
+    q2Explain: "ከF = ma፡ ትልቅ ክብደት ያለውን ነገር በተመሳሳይ መጠን ለማፍጠን ትልቅ ኃይል ያስፈልጋል።",
+    q3Explain: "ስበት ሁሉንም ነገሮች ወደ መሬት ይጎትታል። የአየር ተቃውሞ ከሌለ ሁሉም ነገሮች ክብደታቸው ምንም ይሁን በg ≈ 9.8 ሜ/ሰ² ይወድቃሉ።",
+    q4Explain: "R = v² sin(2θ)/g ከፍተኛ የሚሆነው sin(2θ) = 1 ሲሆን ማለትም θ = 45° ነው (የአየር ተቃውሞ ሳይቆጠር)።",
+    q5Explain: "በረዶ በጣም ትንሽ የሰበቃ መጠን (μ) አለው፤ ስለዚህ የሰበቃ ኃይሉ f = μN ትንሽ ነው፣ መንሸራተቱም ይቀጥላል (የኒውተን አንደኛ ሕግ)።",
+    q6Explain: "በእግርዎ እና በመድረኩ መካከል ያለው ሰበቃ አብረው እንዲንቀሳቀሱ ያደርጋል፤ ከመድረኩ አንጻር ፍጥነትዎ ዜሮ ነው።",
+    q9Explain: "በዝቅተኛው ቦታ ሁሉም የፖቴንሻል ኢነርጂ ወደ ኪኔቲክ ኢነርጂ ይቀየራል፤ ስለዚህ ኳሱ እዚያ በጣም ፈጣን ነው።",
+    q11Explain: "ቶርክ τ = F × d። ክብደቱ ከመሽከርከሪያው በራቀ ቁጥር የማዞር ውጤቱ ይጨምራል።",
+    q12Explain: "ተመሳሳይ ዋልታዎች (N–N ወይም S–S) ይገፋፋሉ፤ ተቃራኒ ዋልታዎች (N–S) ይሳሳባሉ።",
+    gradeWord: "ክፍል",
+    unitWord: "ምዕራፍ",
+    playerStats: "የተጫዋች መረጃ",
+    heading: "አቅጣጫ",
+    pause: "አቁም",
+    restart: "እንደገና ጀምር",
+    paused: "ቆሟል",
+    resume: "ቀጥል",
+    controlsHelp: "W/S መሄድ · A/D መዞር · Shift መሮጥ · Space መዝለል · E ማንሳት/መጣል · Esc ማቆም",
+    goalReached: "መድረሻው ደርሰዋል!",
+    gameComplete: "ሁሉንም ደረጃዎች ጨርሰዋል!",
+    starFinish: "መድረሻው ደርሰዋል",
+    starQuiz: "የፊዚክስ ጥያቄውን መልሰዋል",
+    starTime: "የተሰጠውን ጊዜ አሸንፈዋል",
+    newBest: "አዲስ ሪከርድ",
+    retryToUnlock: "ቀጣዩን ደረጃ ለመክፈት ጥያቄውን በትክክል ይመልሱ።",
+    tryAgain: "እንደገና ሞክር",
+    correctWord: "ትክክል!",
+    wrongWord: "ልክ አይደለም።",
+    continueWord: "ቀጥል",
+    changeName: "ስም ቀይር",
+    leaderboardOffline: "ከዓለም አቀፍ የደረጃ ሰንጠረዥ ጋር መገናኘት አልተቻለም — የእርስዎ ውጤት ብቻ ይታያል።",
   },
   om: {
     title: "FIZIKSII ITOOPHIYAA",
@@ -301,14 +374,10 @@ export const i18n: Translations = {
 
     level1Title: "1. Sochii (Saffisa)",
     level1Desc: "Bakka magariisa gahi. Socho'uuf W,A,S,D fayyadami.",
-    level1Hint: "Saffisa dabaluuf sarara diimaa fayyadami.",
-
     level2Title: "2. Humna (Seera Niwuton)",
-    level2Desc: "Saanduqa salphaa fi ulfaataa dhiibuun yaali.",
     level2Hint: "F=ma. Saanduqni ulfaataan humna dabalata barbaada.",
 
     level3Title: "3. Harkisa (Gravity)",
-    level3Desc: "Bakka tokkoo gara biraatti utaali.",
     level3Hint: "Harkisni gara gadiit harkisa. Bakka harkisni xiqqaatu of eeggadhu!",
 
 
@@ -330,11 +399,6 @@ export const i18n: Translations = {
     level7Title: "7. Madaallii (Seesaw)",
     level7Desc: "Madaallii eeggachuun ce'i.",
     level7Hint: "Madaallii eeguuf wiirtuu itti dhihaadhu.",
-
-    level8Title: "8. Maagneetii",
-    level8Desc: "Maagneetiin guddaan saanduqa meetii yoo harkisu daawwadhu. Saanduqicha kaasuf yaali!",
-    level8Hint: "Yeroo itti dhihaattu humni harkisaa ni dabala.",
-
     levelComplete: "Sadarkaa Xumurameera!",
     time: "Yeroo",
     stars: "Urjiilee",
@@ -359,7 +423,6 @@ export const i18n: Translations = {
     usernameWord: "Maqaa",
     totalTime: "Yeroo Waliigalaa",
     youWord: "(Si)",
-    quizDesc: "Urjiilee 3 argachuuf fi sadarkaa itti aanu banuuf gaaffii kana deebisi!",
     trueAns: "Dhugaa",
     falseAns: "Soba",
 
@@ -421,7 +484,8 @@ export const i18n: Translations = {
     q10O1: "Rigata (Friction)",
     q10O2: "Mukuu (Tension)",
     q10O3: "Harkisa (Gravity)",
-    q10O4: "Humna Idilee (Normal Force)"
+    q10O4: "Humna Idilee (Normal Force)",
+
   },
   ti: {
     title: "ፊዚክስ ኢትዮጵያ",
@@ -439,14 +503,10 @@ export const i18n: Translations = {
 
     level1Title: "1. ምንቅስቓስ",
     level1Desc: "ናብቲ ቀጠልያ ቦታ ብጻሕ። W,A,S,D ተጠቐም።",
-    level1Hint: "ፍጥነት ንምውሳኽ ነቲ ቀይሕ መስመር ተጠቐም።",
-
     level2Title: "2. ሓይሊ (ሕጊ ኒውተን)",
-    level2Desc: "ቀሊልን ከቢድን ሳጹናት ብምድፋእ ፈትኑ።",
     level2Hint: "F=ma. ከቢድ ሳጹን ተወሳኺ ሓይሊ የድልዮ።",
 
     level3Title: "3. ስበት (ግራቪቲ)",
-    level3Desc: "ኣብቶም መንገድታት ዘልል።",
     level3Hint: "ግራቪቲ ናብ ታሕቲ ይስሕብ።",
 
 
@@ -468,11 +528,6 @@ export const i18n: Translations = {
     level7Title: "7. ቶርክን ሚዛንን",
     level7Desc: "ሚዛንካ ከይስሓትካ ስገር።",
     level7Hint: "ሚዛን ንምሕላው ኣብ ማእከል ኩን።",
-
-    level8Title: "8. ማግኔት",
-    level8Desc: "እቲ ዓቢ ማግኔት ነቲ ናይ ብሩር ሳጹን ክስሕቦ ተዓዘብ። ነቲ ሳጹን ንምልዓል ፈትን!",
-    level8Hint: "ብዝቐረብካዮ መጠን ሓይሊ ስሕበት ይውስኽ።",
-
     levelComplete: "ደረጃ ዛዚምካ!",
     time: "ግዜ",
     stars: "ከዋኽብቲ",
@@ -497,7 +552,6 @@ export const i18n: Translations = {
     usernameWord: "ስም",
     totalTime: "ድምር ግዜ",
     youWord: "(ንስኹም)",
-    quizDesc: "3 ከዋኽብቲ ንምርካብን ቀጻሊ ደረጃ ንምኽፋትን ነዚ ሕቶ ምለስ!",
     trueAns: "ሓቂ",
     falseAns: "ሓሶት",
 
@@ -559,7 +613,8 @@ export const i18n: Translations = {
     q10O1: "ግጭት (Friction)",
     q10O2: "ውጥረት (Tension)",
     q10O3: "ስበት (Gravity)",
-    q10O4: "ንቡር ሓይሊ (Normal Force)"
+    q10O4: "ንቡር ሓይሊ (Normal Force)",
+
   }
 };
 

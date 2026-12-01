@@ -1,59 +1,48 @@
-import { Box, Text } from '@react-three/drei';
+// Grade 10 · Unit 2 — Uniformly Accelerated Motion (free fall, g) · also Grade 9 Unit 4 (weight W = mg)
+import { Box } from '@react-three/drei';
 import { RigidBody, CuboidCollider } from '@react-three/rapier';
 import Player from '../components/Player';
+import { Platform, Goal, Sign, FloorText } from './common';
+import { isPlayer } from './isPlayer';
 import { useGameStore } from '../store/gameStore';
+import { MOON_GRAVITY_SCALE } from './levelData';
 
 export default function Level3Gravity() {
   const setGravityScale = useGameStore(s => s.setGravityScale);
   return (
     <group>
-      <Player position={[0, 2, 8]} />
+      <Player position={[0, 1.5, 9]} />
 
-      {/* Starting Platform */}
-      <RigidBody type="fixed" position={[0, -0.5, 8]}>
-        <Box args={[4, 1, 4]} material-color="#8D5524" />
+      {/* Earth area */}
+      <Platform position={[0, -0.5, 4]} size={[8, 1, 14]} color="#8D5524" />
+      <Sign position={[0, 3.4, 6]}>{'EARTH  g = 9.8 m/s²\nDrop the 1 kg and 20 kg boxes (E):\ndo they land at the same time?'}</Sign>
+      <RigidBody position={[-2.5, 0.4, 4]} mass={1} colliders="cuboid">
+        <Box args={[0.6, 0.6, 0.6]} castShadow><meshStandardMaterial color="#00AEEF" /></Box>
       </RigidBody>
+      <RigidBody position={[2.5, 0.5, 4]} mass={20} colliders="cuboid">
+        <Box args={[0.9, 0.9, 0.9]} castShadow><meshStandardMaterial color="#EF3340" /></Box>
+      </RigidBody>
+      <FloorText position={[-2.5, 0.02, 5.2]} size={0.35}>1 kg</FloorText>
+      <FloorText position={[2.5, 0.02, 5.2]} size={0.35}>20 kg</FloorText>
 
-      {/* Normal Gravity Platform */}
-      <RigidBody type="fixed" position={[0, -0.5, 2]}>
-        <Box args={[4, 1, 4]} material-color="#009A44" />
-        <Text depthOffset={-2} position={[0, 0.6, 0]} rotation={[-Math.PI / 2, 0, 0]} color="white" fontSize={0.5}>Normal G</Text>
-      </RigidBody>
-
-      {/* Dynamic Objects in Normal Gravity */}
-      <RigidBody position={[-1, 2, 2]} type="dynamic" mass={1} userData={{ pickable: true }}>
-        <Box args={[0.5, 0.5, 0.5]} material-color="blue" />
-      </RigidBody>
-      <RigidBody position={[1, 2, 2]} type="dynamic" mass={1} userData={{ pickable: true }}>
-        <Box args={[0.5, 0.5, 0.5]} material-color="yellow" />
-      </RigidBody>
-
-      {/* Low Gravity Platform / Finish */}
-      <RigidBody type="fixed" position={[0, -0.5, -6]}>
-        <CuboidCollider 
-            args={[4, 5, 4]} 
-            position={[0, 5, 0]} 
-            sensor 
-            onIntersectionEnter={() => setGravityScale(0.05)} 
-            onIntersectionExit={() => setGravityScale(1.0)} 
-        />
-        <Box args={[4, 1, 4]} material-color="#EF3340" />
-        <Text depthOffset={-2} position={[0, 0.6, 0]} rotation={[-Math.PI / 2, 0, 0]} color="white" fontSize={0.5}>Space Jump</Text>
+      {/* Moon zone — the player's gravity drops to g/6 inside */}
+      <RigidBody type="fixed" position={[0, -0.5, -7]} colliders={false}>
+        <CuboidCollider args={[4, 0.5, 4]} />
+        <Box args={[8, 1, 8]} receiveShadow><meshStandardMaterial color="#5a6a9a" /></Box>
+        <mesh position={[0, 5.5, 0]}>
+          <boxGeometry args={[8, 10, 8]} />
+          <meshBasicMaterial color="#7fa7ff" transparent opacity={0.08} depthWrite={false} />
+        </mesh>
+        <CuboidCollider args={[4, 5, 4]} position={[0, 5.5, 0]} sensor
+          onIntersectionEnter={(p) => { if (isPlayer(p)) setGravityScale(MOON_GRAVITY_SCALE); }}
+          onIntersectionExit={(p) => { if (isPlayer(p)) setGravityScale(1); }} />
+        <FloorText position={[0, 0.52, 0]} size={0.6}>{'MOON  g = 1.6 m/s²'}</FloorText>
       </RigidBody>
 
-      {/* Dynamic Objects in Space Gravity */}
-      <RigidBody position={[-1, 2, -6]} type="dynamic" mass={1} gravityScale={0.05} userData={{ pickable: true }}>
-        <Box args={[0.5, 0.5, 0.5]} material-color="purple" />
-      </RigidBody>
-      <RigidBody position={[1, 2, -6]} type="dynamic" mass={1} gravityScale={0.05} userData={{ pickable: true }}>
-        <Box args={[0.5, 0.5, 0.5]} material-color="orange" />
-      </RigidBody>
-      
-      {/* Bottom catch floor */}
-      <RigidBody type="fixed" position={[0, -10, 0]}>
-        <Box args={[40, 1, 40]} material-color="black" />
-        <Text depthOffset={-2} position={[0, 1, 0]} rotation={[-Math.PI / 2, 0, 0]} color="white" fontSize={1}>Fell down!</Text>
-      </RigidBody>
+      {/* Goal tower: 7 m high — impossible on Earth (h = v²/2g ≈ 3.3 m), easy on the Moon (≈ 20 m) */}
+      <Platform position={[0, 3, -16]} size={[8, 6, 10]} color="#6b4423" />
+      <Goal position={[0, 6.5, -16]} size={[8, 1, 10]} />
+      <Sign position={[0, 9.5, -16]}>{'7 m tower\nh = v² / 2g'}</Sign>
     </group>
   );
 }

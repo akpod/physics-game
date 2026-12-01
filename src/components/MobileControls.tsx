@@ -3,8 +3,11 @@ import { useMobileControls } from '../store/mobileControlsStore';
 import { ArrowUpCircle, Hand, FastForward } from 'lucide-react';
 
 export default function MobileControls() {
-  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
+  );
   const setControl = useMobileControls(s => s.setControl);
+  const resetAll = useMobileControls(s => s.resetAll);
   
   // Joystick logic
   const joystickCenter = useRef({ x: 0, y: 0 });
@@ -14,12 +17,14 @@ export default function MobileControls() {
   useEffect(() => {
     // Check if the device has a coarse pointer (mobile touch screen)
     const mediaQuery = window.matchMedia('(pointer: coarse)');
-    setIsTouchDevice(mediaQuery.matches);
 
     const handler = (e: MediaQueryListEvent) => setIsTouchDevice(e.matches);
     mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
+    return () => {
+      mediaQuery.removeEventListener('change', handler);
+      resetAll(); // never leave a control "stuck" when the HUD disappears
+    };
+  }, [resetAll]);
 
   if (!isTouchDevice) return null;
 
@@ -68,7 +73,7 @@ export default function MobileControls() {
     setJoystickPos({ x: nx, y: ny });
 
     // 15 pixel threshold for registering movement
-    const threshold = 15;
+    const threshold = 12;
     
     setControl('forward', ny < -threshold);
     setControl('backward', ny > threshold);

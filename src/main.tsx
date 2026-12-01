@@ -23,3 +23,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </KeyboardControls>
   </React.StrictMode>,
 )
+
+// Expose the store for automated testing in development only.
+if (import.meta.env.DEV) {
+  void import('./store/gameStore').then(m => { (window as unknown as { __store: unknown }).__store = m.useGameStore; });
+  void import('./store/telemetryStore').then(m => { (window as unknown as { __tele: unknown }).__tele = m.useTelemetryStore; });
+}

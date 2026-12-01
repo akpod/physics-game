@@ -1,13 +1,15 @@
 {
-  "name": "temp-app",
+  "name": "ethiopian-physics-game",
   "private": true,
-  "version": "0.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "concurrently \"vite\" \"node api/index.js\"",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -b",
+    "api": "node api/index.js"
   },
   "dependencies": {
     "@capacitor/android": "^8.3.0",

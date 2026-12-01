@@ -1,54 +1,34 @@
 import { useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { audioManager } from '../audio/AudioManager';
-import { getTranslation } from '../i18n';
+import { useT } from '../useT';
 
 export default function RegistrationUI() {
-  const { setUsername, username, language } = useGameStore();
-  const [inputName, setInputName] = useState(username || '');
+  const t = useT();
+  const setUsername = useGameStore(s => s.setUsername);
+  const username = useGameStore(s => s.username);
+  const [name, setName] = useState(username || '');
+  const clean = name.trim().replace(/\s+/g, ' ');
+  const valid = clean.length >= 3 && clean.length <= 16;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (inputName.trim().length < 3) return;
+    if (!valid) return;
     audioManager.init();
     audioManager.playUIClick();
-    setUsername(inputName.trim());
+    setUsername(clean);
   };
 
   return (
-    <div className="ui-overlay" style={{ justifyContent: 'center', alignItems: 'center', background: 'rgba(18, 18, 18, 0.95)', zIndex: 100, pointerEvents: 'auto' }}>
-      <div style={{ textAlign: 'center', background: '#333', padding: '50px', borderRadius: '20px', borderTop: '10px solid var(--ethiopia-green)', maxWidth: '400px', width: '90%' }}>
-        <h2 style={{ fontSize: '32px', color: 'white', marginBottom: '20px' }}>{getTranslation(language, 'welcomePlayer')}</h2>
-        <p style={{ fontSize: '16px', color: '#ccc', marginBottom: '30px' }}>
-           {getTranslation(language, 'enterUsernameDesc')}
-        </p>
-
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <input 
-            type="text" 
-            value={inputName} 
-            onChange={(e) => setInputName(e.target.value)} 
-            placeholder={getTranslation(language, 'usernamePlaceholder')} 
-            style={{ 
-              padding: '15px', 
-              fontSize: '18px', 
-              borderRadius: '8px', 
-              border: 'none', 
-              background: '#222', 
-              color: 'white',
-              textAlign: 'center'
-            }} 
-            maxLength={16}
-            required
-          />
-          <button 
-            type="submit" 
-            className="btn" 
-            style={{ background: 'var(--ethiopia-yellow)', color: 'black', padding: '15px', fontSize: '20px' }}
-            disabled={inputName.trim().length < 3}
-          >
-            {getTranslation(language, 'register')}
-          </button>
+    <div className="screen">
+      <div className="panel" style={{ maxWidth: 420 }}>
+        <div className="flag-stripe" />
+        <h2>{t('welcomePlayer')}</h2>
+        <p className="muted" style={{ marginBottom: 24 }}>{t('enterUsernameDesc')}</p>
+        <form onSubmit={submit} className="menu-buttons">
+          <input className="text-input" value={name} onChange={(e) => setName(e.target.value)}
+            placeholder={t('usernamePlaceholder')} maxLength={16} autoFocus aria-label={t('usernamePlaceholder')} />
+          <button type="submit" className="btn btn-lg btn-yellow" disabled={!valid}>{t('register')}</button>
         </form>
       </div>
     </div>
