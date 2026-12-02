@@ -1,4 +1,7 @@
-import { Lock } from 'lucide-react';
+import { Lock, Gauge, Dumbbell, Moon, Snowflake, ArrowLeftRight, Timer, Scale, Magnet, Target } from 'lucide-react';
+
+const ICONS = [Gauge, Dumbbell, Moon, Snowflake, ArrowLeftRight, Timer, Scale, Magnet, Target];
+const HUES = [150, 25, 265, 190, 45, 330, 95, 0, 210];
 import { useGameStore } from '../store/gameStore';
 import { audioManager } from '../audio/AudioManager';
 import { LEVELS } from '../levels/levelData';
@@ -21,8 +24,10 @@ export default function LevelSelect() {
           const score = highScores[info.id];
           return (
             <button key={info.id} className={`level-card ${open ? '' : 'locked'}`} disabled={!open}
+              style={{ '--hue': HUES[info.id - 1] } as React.CSSProperties}
               onClick={() => { click(); startLevel(info.id); }}>
-              <div className="level-card-title">{open ? t(`level${info.id}Title`) : <><Lock size={16} /> {info.id}</>}</div>
+              <div className="level-card-icon">{(() => { const I = open ? ICONS[info.id - 1] : Lock; return <I size={26} />; })()}</div>
+              <div className="level-card-title">{open ? t(`level${info.id}Title`) : `${t('levelWord')} ${info.id}`}</div>
               <div className="level-card-unit">📘 {t('gradeWord')} {info.grade} · {t('unitWord')} {info.unit}: {t(info.unitTitle)}</div>
               {score && (
                 <div className="level-card-score">

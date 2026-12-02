@@ -1,5 +1,5 @@
 import { useFrame } from '@react-three/fiber';
-import { useKeyboardControls, Box, Sphere, Capsule } from '@react-three/drei';
+import { useKeyboardControls, Box, Sphere, Capsule, Trail } from '@react-three/drei';
 import { RigidBody, CapsuleCollider, useRapier, useBeforePhysicsStep } from '@react-three/rapier';
 import type { RapierRigidBody } from '@react-three/rapier';
 import type { Collider, RigidBody as RawRigidBody } from '@dimforge/rapier3d-compat';
@@ -298,6 +298,10 @@ export default function Player({ position = [0, 2, 0] }: { position?: [number, n
     camTarget.current.lerp(player.clone().add(new THREE.Vector3(0, 1.5, 0)), Math.min(1, delta * 6));
     state.camera.position.copy(camPos.current);
     state.camera.lookAt(camTarget.current);
+    // speed kick: widen the field of view while sprinting
+    const cam = state.camera as THREE.PerspectiveCamera;
+    const fovTarget = running ? 66 : 55;
+    if (Math.abs(cam.fov - fovTarget) > 0.05) { cam.fov = THREE.MathUtils.lerp(cam.fov, fovTarget, Math.min(1, delta * 4)); cam.updateProjectionMatrix(); }
 
     // ---- Telemetry ----
     const speed = Math.hypot(vel.x, vel.z);
@@ -332,6 +336,10 @@ export default function Player({ position = [0, 2, 0] }: { position?: [number, n
       canSleep={false}
     >
       <CapsuleCollider args={[HALF_HEIGHT, RADIUS]} mass={PLAYER_MASS} friction={0} frictionCombineRule={1 as never} />
+      {/* golden motion trail (collapses to nothing when standing still) */}
+      <Trail width={1.1} length={5} color="#FEDD00" attenuation={(w) => w * w} decay={2}>
+        <mesh position={[0, -0.2, 0]}><sphereGeometry args={[0.01]} /><meshBasicMaterial visible={false} /></mesh>
+      </Trail>
       <group ref={visualRef} scale={SCALE} position={[0, -FOOT_OFFSET + 0.375 * SCALE, 0]}>
         <group>
           <Sphere args={[0.25, 24, 24]} position={[0, 1.4, 0]} castShadow>

@@ -32,6 +32,8 @@ interface GameState {
   timerActive: boolean;
   gravityScale: number;
   lastResult: LevelResult | null;
+  graphics: 'epic' | 'fast';
+  setGraphics: (g: 'epic' | 'fast') => void;
 
   setUsername: (name: string) => void;
   setLanguage: (lang: Language) => void;
@@ -51,6 +53,7 @@ const LS = {
   scores: 'physics_game_scores',
   unlocked: 'physics_game_unlocked',
   lang: 'physics_game_lang',
+  graphics: 'physics_game_graphics',
 };
 
 // localStorage can throw (private mode, disabled storage) — never let that crash the game.
@@ -113,6 +116,10 @@ export const useGameStore = create<GameState>((set, get) => ({
   currentLevelTime: 0,
   timerActive: false,
   lastResult: null,
+  // phones get the lighter look by default; anyone can switch in the pause menu
+  graphics: (read(LS.graphics) as 'epic' | 'fast' | null) ??
+    (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches ? 'fast' : 'epic'),
+  setGraphics: (g) => { write(LS.graphics, g); set({ graphics: g }); },
 
   setUsername: (name) => {
     write(LS.username, name);
