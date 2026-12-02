@@ -1,12 +1,10 @@
 {
+  "redirects": [
+    { "source": "/smart-signals", "destination": "/smart-signals/", "permanent": false }
+  ],
   "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/index.js"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/smart-signals/", "destination": "/smart-signals/index.html" },
+    { "source": "/((?!smart-signals/).*)", "destination": "/index.html" }
   ]
 }
