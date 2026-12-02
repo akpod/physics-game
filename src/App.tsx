@@ -2,9 +2,11 @@ import { Suspense, useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
-import { Sky } from '@react-three/drei';
 
 import PhysicsWorld from './components/PhysicsWorld';
+import Effects from './components/Effects';
+import MenuBackdrop from './components/MenuBackdrop';
+import { SUN_DIR } from './components/worldUtils';
 import UIOverlay from './components/UIOverlay';
 import MobileControls from './components/MobileControls';
 import MainMenu from './components/MainMenu';
@@ -16,6 +18,7 @@ import LeaderboardUI from './components/LeaderboardUI';
 import { useGameStore } from './store/gameStore';
 import type { LevelId } from './store/gameStore';
 import { G } from './levels/levelData';
+import { audioManager } from './audio/AudioManager';
 
 import Level1Motion from './levels/Level1Motion';
 import Level2Forces from './levels/Level2Forces';
@@ -58,8 +61,14 @@ export default function App() {
   const currentLevel = useGameStore(s => s.currentLevel);
   const attempt = useGameStore(s => s.attempt);
   const paused = useGameStore(s => s.paused);
+  const graphics = useGameStore(s => s.graphics);
 
   const inGame = currentScreen === 'playing' || currentScreen === 'quiz' || currentScreen === 'results';
+
+  // Ambient music while a level is on screen.
+  useEffect(() => {
+    if (inGame) audioManager.startAmbient(); else audioManager.stopAmbient();
+  }, [inGame]);
 
   // Esc / P toggles the pause menu while playing.
   useEffect(() => {
@@ -84,6 +93,7 @@ export default function App() {
 
   return (
     <div className="app-root">
+      {!inGame && <MenuBackdrop />}
       {currentScreen === 'register' && <RegistrationUI />}
       {currentScreen === 'menu' && <MainMenu />}
       {currentScreen === 'levelSelect' && <LevelSelect />}
@@ -91,32 +101,34 @@ export default function App() {
 
       {inGame && (
         <>
-          <Canvas shadows dpr={[1, 1.75]} camera={{ position: [0, 5, 10], fov: 55, far: 600 }}>
+          <Canvas shadows={graphics === 'epic' ? 'soft' : true} dpr={graphics === 'epic' ? [1, 1.75] : [1, 1.25]} camera={{ position: [0, 5, 10], fov: 55, far: 5000 }}>
             <Suspense fallback={null}>
-              <color attach="background" args={['#87CEEB']} />
-              <fog attach="fog" args={['#bfe3f5', 80, 260]} />
-              <ambientLight intensity={0.6} />
+              <color attach="background" args={['#f0b98f']} />
+              <fog attach="fog" args={['#f7d2b8', 120, 760]} />
+              <ambientLight intensity={0.25} />
               <directionalLight
                 castShadow
-                position={[20, 40, 15]}
-                intensity={1.6}
+                position={[SUN_DIR[0] * 0.5, SUN_DIR[1] * 2.2, SUN_DIR[2] * 0.5]}
+                color="#ffd2a1"
+                intensity={2.6}
                 shadow-mapSize={[2048, 2048]}
-                shadow-camera-left={-40}
-                shadow-camera-right={40}
-                shadow-camera-top={40}
-                shadow-camera-bottom={-40}
-                shadow-camera-far={120}
+                shadow-camera-left={-70}
+                shadow-camera-right={70}
+                shadow-camera-top={70}
+                shadow-camera-bottom={-70}
+                shadow-camera-far={260}
+                shadow-bias={-0.0004}
               />
-              <Sky sunPosition={[100, 30, 100]} turbidity={0.2} rayleigh={0.5} />
               <TimerTicker />
               <Physics paused={paused || currentScreen !== 'playing'} gravity={[0, -G, 0]}>
                 <PhysicsWorld />
                 <Level key={`${currentLevel}-${attempt}`} id={currentLevel} />
               </Physics>
+              {graphics === 'epic' && <Effects />}
             </Suspense>
           </Canvas>
 
-          {currentScreen === 'playing' && <UIOverlay />}
+          {currentScreen === 'playing' && <UIOverlay key={`${currentLevel}-${attempt}`} />}
           {currentScreen === 'playing' && !paused && <MobileControls />}
           {currentScreen === 'quiz' && <QuizUI />}
           {currentScreen === 'results' && <ResultsUI />}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Pause, Play, HelpCircle, RotateCcw, Home, List } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Pause, Play, HelpCircle, RotateCcw, Home, List, Sparkles } from 'lucide-react';
 import { audioManager } from '../audio/AudioManager';
 import { useGameStore } from '../store/gameStore';
 import { useT } from '../useT';
@@ -17,6 +17,10 @@ export default function UIOverlay() {
   const restartLevel = useGameStore(s => s.restartLevel);
   const setScreen = useGameStore(s => s.setScreen);
   const [showHint, setShowHint] = useState(false);
+  const [intro, setIntro] = useState(true);
+  const graphics = useGameStore(s => s.graphics);
+  const setGraphics = useGameStore(s => s.setGraphics);
+  useEffect(() => { const id = setTimeout(() => setIntro(false), 2800); return () => clearTimeout(id); }, []);
   // Start collapsed on small screens so the 3D view stays visible; tap the card to expand.
   const [collapsed, setCollapsed] = useState(() => typeof window !== 'undefined' && window.innerWidth < 600);
 
@@ -48,7 +52,18 @@ export default function UIOverlay() {
         {!collapsed && <div className="controls-line">{t('controlsHelp')}</div>}
       </div>
 
-      {goal && !isSandbox && <div className="goal-banner">🎉 {t('goalReached')}</div>}
+      {intro && (
+        <div className="level-intro" onClick={() => setIntro(false)}>
+          <div className="bars top" /><div className="bars bottom" />
+          <div className="intro-card">
+            <div className="intro-kicker">{isSandbox ? '🧪' : `${t('levelWord')} ${currentLevel}`}</div>
+            <div className="intro-title">{title.replace(/^\d+\.\s*/, '')}</div>
+            {typeof currentLevel === 'number' && <TextbookBadge level={currentLevel} />}
+          </div>
+        </div>
+      )}
+
+      {goal && !isSandbox && <div className="goal-banner">{t('goalReached')}</div>}
 
       <TelemetryHUD />
 
@@ -61,6 +76,9 @@ export default function UIOverlay() {
               <button className="btn btn-lg btn-yellow" onClick={() => { click(); restartLevel(); }}><RotateCcw size={18} /> {t('restart')}</button>
               <button className="btn btn-lg btn-grey" onClick={() => { click(); setScreen('levelSelect'); }}><List size={18} /> {t('levelSelect')}</button>
               <button className="btn btn-lg btn-grey" onClick={() => { click(); setScreen('menu'); }}><Home size={18} /> {t('mainMenu')}</button>
+              <button className="btn btn-grey" onClick={() => { click(); setGraphics(graphics === 'epic' ? 'fast' : 'epic'); }}>
+                <Sparkles size={16} /> {graphics === 'epic' ? 'Graphics: Epic' : 'Graphics: Fast'}
+              </button>
             </div>
           </div>
         </div>

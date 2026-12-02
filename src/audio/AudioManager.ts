@@ -87,6 +87,52 @@ class AudioManager {
     notes.forEach((f, i) => this.tone('triangle', f, f, i * 0.15, 0.5, 0.3));
   }
 
+  // ---- Generative in-game ambience: warm pad + soft pentatonic plucks (Tizita-like scale) ----
+  private ambient: { gain: GainNode; nodes: AudioScheduledSourceNode[]; timer: number } | null = null;
+  private tizita = [261.63, 293.66, 329.63, 392.0, 440.0]; // C D E G A
+
+  startAmbient() {
+    this.init();
+    if (!this.ctx || !this.masterGain || this.ambient) return;
+    const ctx = this.ctx;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 3);
+    gain.connect(this.masterGain);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass'; filter.frequency.value = 700; filter.Q.value = 0.7;
+    filter.connect(gain);
+    const lfo = ctx.createOscillator(); const lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.07; lfoGain.gain.value = 300; lfo.connect(lfoGain); lfoGain.connect(filter.frequency); lfo.start();
+    const nodes: AudioScheduledSourceNode[] = [lfo];
+    for (const [f, type, vol] of [[65.41, 'sine', 0.16], [130.81, 'triangle', 0.06], [196.0, 'sine', 0.05], [131.5, 'sawtooth', 0.012]] as const) {
+      const o = ctx.createOscillator(); const g = ctx.createGain();
+      o.type = type; o.frequency.value = f; g.gain.value = vol; o.connect(g); g.connect(filter); o.start(); nodes.push(o);
+    }
+    const timer = window.setInterval(() => {
+      if (!this.ctx || this.muted || Math.random() < 0.45) return;
+      const note = this.tizita[Math.floor(Math.random() * this.tizita.length)] * (Math.random() < 0.3 ? 2 : 1);
+      const t0 = this.ctx.currentTime;
+      const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+      o.type = 'triangle'; o.frequency.value = note;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.05, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.6);
+      o.connect(g); g.connect(gain); o.start(t0); o.stop(t0 + 1.7);
+    }, 420);
+    this.ambient = { gain, nodes, timer };
+  }
+
+  stopAmbient() {
+    const a = this.ambient;
+    if (!a || !this.ctx) return;
+    this.ambient = null;
+    window.clearInterval(a.timer);
+    const t = this.ctx.currentTime;
+    a.gain.gain.cancelScheduledValues(t);
+    a.gain.gain.setValueAtTime(a.gain.gain.value, t);
+    a.gain.gain.linearRampToValueAtTime(0.0001, t + 1);
+    for (const n of a.nodes) { try { n.stop(t + 1.1); } catch { /* already stopped */ } }
+  }
+
   playMainMenuMusic() {
     this.wantMenuMusic = true;
     if (!this.mainMenuAudio || this.muted) return;
